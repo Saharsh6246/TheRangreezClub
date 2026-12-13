@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@theme {
+  --color-oxblood: #7a0b0d;
+  --color-oxblood-deep: #5a0709;
+  --color-scarlet: #a81417;
+  --color-parchment: #f4ede2;
+  --color-parchment-warm: #eae0cf;
+  --color-ivory: #faf6f0;
+  --color-espresso: #4a0809;
+  --color-ink: #2b0506;
+  --color-gold: #d9a441;
+  --color-gold-bright: #f2d272;
+  --color-rose-gem: #e6648b;
+
+  --font-display: "Shrikhand", Georgia, serif;
+  --font-serif-editorial: "Fraunces", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+@layer base {
+  html {
+    background-color: #7a0b0d;
+    color: #f4ede2;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #7a0b0d;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #f4ede2;
+    color: #7a0b0d;
+  }
+}
+
+/* Real photographic crumpled paper surfaces */
+.bg-paper-cream {
+  background-color: #f4ede2;
+  background-image: url("/images/paper-cream-crumpled.jpg");
+  background-size: 760px auto;
+  background-repeat: repeat;
+}
+
+.bg-paper-crimson {
+  background-color: #7a0b0d;
+  background-image: url("/images/paper-crimson-crumpled.jpg");
+  background-size: 820px auto;
+  background-repeat: repeat;
+}
+
+.bg-paper-ivory {
+  background-color: #faf6f0;
+  background-image:
+    linear-gradient(rgba(250, 246, 240, 0.72), rgba(250, 246, 240, 0.72)),
+    url("/images/paper-cream-crumpled.jpg");
+  background-size: cover, 640px auto;
+}
+
+/* Tactile cold-press fiber overlay for extra crisp tooth */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* Subtle crimson canvas grid texture matching Instagram slide 5 */
+.canvas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(250, 246, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 246, 240, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Stop-motion pitch-deck paper shake (8fps stepped boil) */
+@keyframes paperBoilIdle {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  25% {
+    transform: translate(1px, -1px) rotate(1.4deg);
+  }
+  50% {
+    transform: translate(-1px, 0.8px) rotate(-1.3deg);
+  }
+  75% {
+    transform: translate(0.8px, 1px) rotate(0.9deg);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+@keyframes paperShakeSlow {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(0.9px, -0.8px) rotate(1.2deg);
+  }
+  50% {
+    transform: translate(-0.8px, 0.7px) rotate(-1.1deg);
+  }
+  75% {
+    transform: translate(0.7px, 0.9px) rotate(0.8deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes paperShakeHover {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-2px, 1.2px) rotate(-2deg);
+  }
+  50% {
+    transform: translate(2px, -1.2px) rotate(1.8deg);
+  }
+  75% {
+    transform: translate(-1.2px, -1.2px) rotate(-1.1deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes gemGlint {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.16) rotate(12deg);
+    filter: brightness(1.35) drop-shadow(0 0 8px rgba(242, 210, 114, 0.8));
+  }
+}
+
+.paper-boil-idle {
+  animation: paperBoilIdle 1.25s steps(1, end) infinite;
+}
+
+.paper-shake-slow {
+  animation: paperShakeSlow 1.5s steps(1, end) infinite;
+}
+
+.paper-shake-hover {
+  transition: transform 180ms ease;
+}
+
+.paper-shake-hover:hover {
+  animation: paperShakeHover 0.36s steps(1, end) 2;
+}
+
+.gem-glint {
+  animation: gemGlint 2.6s ease-in-out infinite;
+}
+
+/* Cut-out paper sticker physical lift shadow */
+.paper-cutout-shadow {
+  filter: drop-shadow(2px 5px 5px rgba(30, 3, 4, 0.32));
+}
+
+/* Hard paper-card stack shadow (physical zine feel) */
+.paper-card-shadow {
+  box-shadow:
+    3px 5px 0px rgba(43, 5, 6, 0.16),
+    0 14px 26px rgba(26, 3, 4, 0.22);
+}
+
+/* Hand-inked pitch-deck pill (inspired by numbered TOC pills) */
+.ink-pill {
+  border: 1.75px solid #2b0506;
+  box-shadow: 2px 3px 0px rgba(43, 5, 6, 0.18);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.ink-pill:hover {
+  transform: translate(-1px, -2px) rotate(-0.8deg);
+  box-shadow: 4px 6px 0px rgba(43, 5, 6, 0.24);
+}
+
+/* Perforated paper ticket notches */
+.ticket-notches {
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent 11px, black 12px),
+    radial-gradient(circle at 100% 50%, transparent 11px, black 12px);
+  mask-composite: intersect;
+}
+
+/* Translucent masking tape strip */
+.masking-tape {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 237, 226, 0.78) 0%,
+    rgba(250, 246, 240, 0.92) 50%,
+    rgba(234, 224, 207, 0.76) 100%
+  );
+  border-left: 1px dashed rgba(74, 8, 9, 0.18);
+  border-right: 1px dashed rgba(74, 8, 9, 0.18);
+  box-shadow: 0 2px 5px rgba(43, 5, 6, 0.22);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #5a0709;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9a441;
+  border-radius: 999px;
+  border: 2px solid #5a0709;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-boil-idle,
+  .paper-shake-slow,
+  .paper-shake-hover:hover,
+  .gem-glint {
+    animation: none !important;
+  }
+}

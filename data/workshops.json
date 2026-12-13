@@ -1,0 +1,72 @@
+[
+  {
+    "id": "canvas-bedazzling-dec27",
+    "slug": "canvas-bedazzling-workshop",
+    "title": "Canvas Bedazzling Workshop",
+    "subtitle": "Our inaugural sparkle-on-canvas afternoon in Hyderabad",
+    "status": "open",
+    "dateLabel": "Sunday, 27 December 2026",
+    "timeLabel": "2:00 PM – 5:00 PM",
+    "venue": "Venissa Cafe & Kitchen",
+    "city": "Hyderabad",
+    "priceInr": 1299,
+    "totalSeats": 20,
+    "seatsLeft": 7,
+    "tag": "Inaugural Edition",
+    "image": "/images/workshop-bedazzle.jpg",
+    "accentNote": "Customisations available — bring a reference or your own piece!",
+    "highlights": [
+      "Pre-primed artist canvas & mini wooden tabletop easel included",
+      "Curated tray of champagne gold, ruby, pearl & crystal rhinestones",
+      "Precision gold tweezers, studio adhesive & sealing coat",
+      "Guided placement layout + customisation tips for beginners"
+    ],
+    "allowsCustomItem": true
+  },
+  {
+    "id": "denim-tote-bedazzle-jan",
+    "slug": "tote-and-denim-bedazzling",
+    "title": "Tote & Denim Bedazzling",
+    "subtitle": "Turn everyday fabric, jackets, or canvas totes into wearable sparkle",
+    "status": "coming_soon",
+    "dateLabel": "January 2027 · Date Dropping Soon",
+    "timeLabel": "3:00 PM – 6:00 PM",
+    "venue": "Outdoor Courtyard · Hyderabad",
+    "city": "Hyderabad",
+    "priceInr": 1499,
+    "totalSeats": 18,
+    "seatsLeft": 18,
+    "tag": "Series 02 · Waitlist Open",
+    "image": "/images/tote-bedazzle.jpg",
+    "accentNote": "Upload a photo of the jacket, tote, or sneakers you want to gem!",
+    "highlights": [
+      "Heavy-weight canvas tote provided or bring your own denim piece",
+      "Wash-safe textile bonding & mixed-cut glass crystal packs",
+      "Custom motif stencils & monogram lettering support"
+    ],
+    "allowsCustomItem": true
+  },
+  {
+    "id": "textured-palette-cafe-feb",
+    "slug": "textured-canvas-and-coffee",
+    "title": "Textured Canvas & Coffee",
+    "subtitle": "Palette knives, impasto peaks & warm cafe conversations",
+    "status": "coming_soon",
+    "dateLabel": "February 2027 · Date Dropping Soon",
+    "timeLabel": "11:00 AM – 2:00 PM",
+    "venue": "Partner Cafe · Jubilee Hills",
+    "city": "Hyderabad",
+    "priceInr": 1399,
+    "totalSeats": 22,
+    "seatsLeft": 22,
+    "tag": "Series 03 · Waitlist Open",
+    "image": "/images/cafe-table.jpg",
+    "accentNote": "Share your moodboard or colour inspo ahead of the session.",
+    "highlights": [
+      "Textured modeling paste, palette knives & stretched cotton canvas",
+      "Warm community table setup with zero prior painting experience needed",
+      "Take home a framed sculptural piece ready to hang"
+    ],
+    "allowsCustomItem": true
+  }
+]

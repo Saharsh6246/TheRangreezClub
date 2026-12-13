@@ -25,7 +25,7 @@ const CONFIG = {
   workshops: [
     { title: 'Canvas Bedazzling Workshop', priceInr: 1299 },
     { title: 'Tote & Denim Bedazzling', priceInr: 1499 },
-    { title: 'Textured Canvas & Coffee', priceInr: 1299 },
+    { title: 'Textured Canvas & Coffee', priceInr: 1399 },
   ],
   maxSeats: 4,
 };

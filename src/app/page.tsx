@@ -14,7 +14,6 @@ import {
   Ticket,
   Upload,
 } from "lucide-react";
-import Link from "next/link";
 import { WORKSHOPS, type Workshop } from "@/data/workshops";
 import {
   HalftonePinchHand,
@@ -26,7 +25,7 @@ import {
 } from "@/components/RangrezArtwork";
 import { PaperTearIntro } from "@/components/PaperTearIntro";
 import { InteractiveBedazzleEasel } from "@/components/InteractiveBedazzleEasel";
-import { WorkshopRegistrationModal } from "@/components/WorkshopRegistrationModal";
+import { registrationLink } from "@/data/registration-form";
 import { CommunityScrapbook } from "@/components/CommunityScrapbook";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -35,31 +34,8 @@ export default function HomePage() {
   const mainRef = useRef<HTMLDivElement>(null);
   const handRef = useRef<HTMLDivElement>(null);
 
-  const [workshops, setWorkshops] = useState<Workshop[]>(WORKSHOPS);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedWorkshopId, setSelectedWorkshopId] = useState(WORKSHOPS[0].id);
-  const [bookedByWorkshop, setBookedByWorkshop] = useState<Record<string, number>>({});
+  const workshops: Workshop[] = WORKSHOPS;
   const [showFloatingNav, setShowFloatingNav] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/workshops")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data?.workshops) && data.workshops.length > 0) {
-          setWorkshops(data.workshops);
-        }
-      })
-      .catch(() => {});
-
-    fetch("/api/registrations")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.bookedByWorkshop) {
-          setBookedByWorkshop(data.bookedByWorkshop);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -119,9 +95,15 @@ export default function HomePage() {
     return () => window.removeEventListener("scroll", handleScrollNav);
   }, []);
 
+  // Opens the Google Form (in a new tab) with this workshop pre-selected.
   const openRegistration = (workshopId: string) => {
-    setSelectedWorkshopId(workshopId);
-    setModalOpen(true);
+    const workshop = workshops.find((w) => w.id === workshopId);
+    const link = registrationLink(workshop?.title);
+    if (link) {
+      window.open(link, "_blank", "noopener,noreferrer");
+    } else {
+      alert("Registrations open soon! Follow us on Instagram for the link.");
+    }
   };
 
   const scrollToSection = (id: string) => {
@@ -130,10 +112,7 @@ export default function HomePage() {
   };
 
   const featured = workshops.find((w) => w.status === "open") ?? workshops[0];
-  const featuredSeatsLeft = Math.max(
-    featured.seatsLeft - (bookedByWorkshop[featured.id] ?? 0),
-    1
-  );
+  const featuredSeatsLeft = Math.max(featured.seatsLeft, 0);
 
   const deckTopics = [
     { num: "1", label: "Our Story", action: () => scrollToSection("manifesto") },
@@ -443,13 +422,13 @@ export default function HomePage() {
               </div>
               <p className="text-xs sm:text-sm text-parchment/85 max-w-md">
                 Every session lets you upload a reference or personal piece to customise.
-                Payment gateway arrives in Phase 2—book your spot now!
+                Register, upload your piece and pay by UPI in one quick form.
               </p>
             </div>
 
             <div className="grid gap-7 md:grid-cols-3">
               {workshops.map((w, idx) => {
-                const left = Math.max(w.seatsLeft - (bookedByWorkshop[w.id] ?? 0), 1);
+                const left = Math.max(w.seatsLeft, 0);
                 const tiltClass =
                   idx === 0 ? "-rotate-[0.8deg]" : idx === 1 ? "rotate-[0.7deg]" : "-rotate-[0.5deg]";
                 return (
@@ -587,31 +566,12 @@ export default function HomePage() {
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-parchment/20 pt-6 text-xs text-parchment/70">
             <p>&copy; 2026 The Rangrez Club. Create. Connect. Colour Outside.</p>
             <div className="flex items-center gap-4">
-              <span>Phase 1 Studio Release &bull; Online Payments Arriving in Phase 2</span>
-              <Link
-                href="/admin"
-                className="underline decoration-parchment/40 underline-offset-4 hover:text-parchment"
-              >
-                Studio Admin
-              </Link>
+              <span>Register &bull; Upload Your Piece &bull; Pay via UPI</span>
             </div>
           </div>
         </div>
       </footer>
 
-      <WorkshopRegistrationModal
-        isOpen={modalOpen}
-        workshops={workshops}
-        initialWorkshopId={selectedWorkshopId}
-        bookedByWorkshop={bookedByWorkshop}
-        onClose={() => setModalOpen(false)}
-        onRegistered={(wId, seatsBooked) => {
-          setBookedByWorkshop((prev) => ({
-            ...prev,
-            [wId]: (prev[wId] ?? 0) + seatsBooked,
-          }));
-        }}
-      />
     </div>
   );
 }

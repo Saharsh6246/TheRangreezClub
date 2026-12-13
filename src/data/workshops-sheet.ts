@@ -6,7 +6,8 @@ import { WORKSHOPS, type Workshop, type WorkshopStatus } from "@/data/workshops"
  * every visit, so editing the sheet updates the site within a few minutes.
  * Leave empty to use the built-in list in src/data/workshops.ts.
  */
-export const WORKSHOPS_SHEET_CSV_URL = "";
+export const WORKSHOPS_SHEET_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbqDeim8mCuvpGwq70XMej_GOvGuRQspgxZLrdOO4seaWo5gKvo13PfsGN-jEDcFvOi9COywhpMmkA/pub?gid=125106330&single=true&output=csv";
 
 /** Reads the published sheet. Returns null if it isn't set up or can't be read. */
 export async function fetchWorkshopsFromSheet(): Promise<Workshop[] | null> {

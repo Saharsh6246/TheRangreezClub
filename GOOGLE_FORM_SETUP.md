@@ -69,10 +69,45 @@ Bedazzling* already chosen:
    Copy just `entry.123456789` into `WORKSHOP_QUESTION_ENTRY_ID` in
    `src/data/registration-form.ts`.
 
-## 5. When a workshop is full or changes
+## 5. Admin panel and automatic confirmations
 
-- **Full:** remove that workshop from the dropdown (or turn off
-  *Accepting responses* if all are full), and set its `seatsLeft` to `0` in
-  `src/data/workshops.ts`.
-- **New workshop / new date / new price:** edit `src/data/workshops.ts` and add
-  the same title to the dropdown.
+The registrations Sheet becomes your admin panel. Set it up once:
+
+1. **Add the two file-upload questions to the form first** (art photo, payment
+   screenshot), so all form columns exist before the next step.
+2. Open the Sheet **The Rangrez Club · Registrations** → **Extensions → Apps Script**.
+3. Delete what's there, paste all of `google-form/sheet-automation.gs`.
+   At the top, set `upiId` (and the Instagram link if different). Click 💾 Save.
+4. Choose **setUp** in the function box → **▶ Run** → allow access
+   (same "unverified app" screen as before: it's your own script).
+5. Back in the Sheet: **File → Share → Publish to web** → first box:
+   **Workshops**, second box: **Comma-separated values (.csv)** → **Publish** →
+   copy the link. Only the Workshops tab is published; registrations stay private.
+6. Paste that link into `WORKSHOPS_SHEET_CSV_URL` in `src/data/workshops-sheet.ts`
+   (or send it to Claude).
+
+### Day-to-day
+
+| You want to… | Do this |
+|---|---|
+| Check a payment | Compare the row's UTR and amount with your bank/UPI app |
+| Confirm a guest | Tick **Verified** → they get an email, the row gets a **Send WhatsApp ↗** link, seats left go down |
+| Send the WhatsApp | Click **Send WhatsApp ↗** in the row → press Send in WhatsApp |
+| Re-send an email | Select the row → menu **🎨 Rangrez Club → Resend confirmation** |
+| Add a workshop | New row in **Workshops** (Title, Status `open`, Date, Time, Venue, Price, Total seats…). It appears on the website and in the form dropdown |
+| Change date / price / venue | Edit the row. The site updates within ~5 minutes |
+| Hide a workshop | Set Status to `hidden` |
+| Announce one without bookings yet | Set Status to `coming_soon` |
+
+Good to know:
+- Grey columns (**Booked**, **Seats left**) are formulas. Don't type in them.
+- When seats left reach 0, the workshop shows **Sold out** on the site and
+  disappears from the form's dropdown. If every workshop is full, the form
+  closes itself.
+- A registration whose UTR was already used gets **⚠️ UTR also used in row …**
+  in its Status column.
+- Images: a path like `/images/tote-bedazzle.jpg`, or a Google Drive link to a
+  photo shared as "Anyone with the link".
+- Gmail lets the script send about 100 emails a day.
+- Keep workshop titles the same in the Sheet once people have registered, as
+  seat counting matches on the title.

@@ -26,6 +26,7 @@ import {
 import { PaperTearIntro } from "@/components/PaperTearIntro";
 import { InteractiveBedazzleEasel } from "@/components/InteractiveBedazzleEasel";
 import { registrationLink } from "@/data/registration-form";
+import { fetchWorkshopsFromSheet } from "@/data/workshops-sheet";
 import { CommunityScrapbook } from "@/components/CommunityScrapbook";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,8 +35,15 @@ export default function HomePage() {
   const mainRef = useRef<HTMLDivElement>(null);
   const handRef = useRef<HTMLDivElement>(null);
 
-  const workshops: Workshop[] = WORKSHOPS;
+  const [workshops, setWorkshops] = useState<Workshop[]>(WORKSHOPS);
   const [showFloatingNav, setShowFloatingNav] = useState(false);
+
+  // Live workshops, dates, prices and seats from the club's Google Sheet.
+  useEffect(() => {
+    fetchWorkshopsFromSheet().then((fromSheet) => {
+      if (fromSheet) setWorkshops(fromSheet);
+    });
+  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -98,6 +106,7 @@ export default function HomePage() {
   // Opens the Google Form (in a new tab) with this workshop pre-selected.
   const openRegistration = (workshopId: string) => {
     const workshop = workshops.find((w) => w.id === workshopId);
+    if (workshop && !isBookable(workshop)) return;
     const link = registrationLink(workshop?.title);
     if (link) {
       window.open(link, "_blank", "noopener,noreferrer");
@@ -111,12 +120,14 @@ export default function HomePage() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  const featured = workshops.find((w) => w.status === "open") ?? workshops[0];
+  const featured =
+    workshops.find(isBookable) ?? workshops.find((w) => w.status === "open") ?? workshops[0];
   const featuredSeatsLeft = Math.max(featured.seatsLeft, 0);
+  const featuredBookable = isBookable(featured);
 
   const deckTopics = [
     { num: "1", label: "Our Story", action: () => scrollToSection("manifesto") },
-    { num: "2", label: "Dec 27 Bedazzling", action: () => scrollToSection("workshops") },
+    { num: "2", label: "Next Workshop", action: () => scrollToSection("workshops") },
     { num: "3", label: "Play With Gems", action: () => scrollToSection("bedazzle-easel") },
     { num: "4", label: "Workshop Lineup", action: () => scrollToSection("lineup") },
     { num: "5", label: "Upload Your Piece", action: () => openRegistration(featured.id) },
@@ -336,12 +347,12 @@ export default function HomePage() {
             <div className="space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border-2 border-parchment bg-paper-cream px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-oxblood paper-card-shadow -rotate-1">
                 <SparkleIcon className="w-3.5 h-3.5 text-scarlet" />
-                <span>Please Join Us At Our First</span>
+                <span>{featured.tag || "Next Up"}</span>
               </div>
 
               <div>
                 <h2 className="font-display text-4xl sm:text-5xl md:text-6xl leading-[0.98] text-parchment drop-shadow-[0_4px_10px_rgba(24,2,3,0.4)]">
-                  Canvas Bedazzling
+                  {featured.title.replace(/\s+workshop$/i, "")}
                 </h2>
                 <p className="mt-1 text-sm sm:text-base font-bold uppercase tracking-[0.34em] text-parchment/90">
                   W O R K S H O P
@@ -349,9 +360,8 @@ export default function HomePage() {
               </div>
 
               <p className="text-sm sm:text-base leading-relaxed text-parchment/90">
-                {featured.subtitle}. Spend a relaxed Sunday afternoon placing rhinestones,
-                pearls, and gold accents onto your own canvas—or bring a piece from home and
-                upload a photo ahead of time so we prep your custom kit!
+                {featured.subtitle}. {featured.accentNote ||
+                  "Upload a photo of what you want to create and we'll prep your custom kit!"}
               </p>
 
               {/* Poster Metadata Strip */}
@@ -382,24 +392,30 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
+                  disabled={!featuredBookable}
                   onClick={() => openRegistration(featured.id)}
-                  className="ink-pill inline-flex items-center gap-2.5 rounded-full bg-paper-cream px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-oxblood paper-shake-hover cursor-pointer"
+                  className="ink-pill inline-flex items-center gap-2.5 rounded-full bg-paper-cream px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-oxblood paper-shake-hover cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Ticket className="w-4 h-4" />
-                  <span>Reserve Seat &bull; ₹{featured.priceInr}</span>
+                  <span>
+                    {featuredBookable ? <>Reserve Seat &bull; ₹{featured.priceInr}</> : "Sold Out"}
+                  </span>
                 </button>
 
                 <button
                   type="button"
+                  disabled={!featuredBookable}
                   onClick={() => openRegistration(featured.id)}
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-parchment px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-parchment transition hover:bg-parchment/15 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-parchment px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-parchment transition hover:bg-parchment/15 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Upload className="w-4 h-4 text-gold-bright" />
                   <span>Upload Item Photo</span>
                 </button>
 
                 <span className="text-xs font-bold uppercase tracking-widest text-gold-bright">
-                  ✦ {featuredSeatsLeft} / {featured.totalSeats} seats left
+                  ✦ {featuredBookable
+                    ? `${featuredSeatsLeft} / ${featured.totalSeats} seats left`
+                    : "All seats booked"}
                 </span>
               </div>
             </div>
@@ -482,14 +498,15 @@ export default function HomePage() {
 
                       <div className="mt-auto pt-5 flex items-center justify-between gap-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-oxblood">
-                          {w.status === "open" ? `${left} seats left` : "Waitlist open"}
+                          {w.status !== "open" ? "Dates soon" : left > 0 ? `${left} seats left` : "Sold out"}
                         </span>
                         <button
                           type="button"
+                          disabled={!isBookable(w)}
                           onClick={() => openRegistration(w.id)}
-                          className="ink-pill rounded-full bg-oxblood px-5 py-2 text-xs font-bold uppercase tracking-wider text-parchment paper-shake-hover cursor-pointer"
+                          className="ink-pill rounded-full bg-oxblood px-5 py-2 text-xs font-bold uppercase tracking-wider text-parchment paper-shake-hover cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          {w.status === "open" ? "Register & Upload" : "Join Waitlist"}
+                          {w.status !== "open" ? "Coming Soon" : left > 0 ? "Register & Upload" : "Sold Out"}
                         </button>
                       </div>
                     </div>
@@ -536,19 +553,21 @@ export default function HomePage() {
                 Hyderabad &bull; Est. 2026
               </p>
               <h3 className="font-display text-2xl sm:text-3xl text-oxblood">
-                Next Stop: Venissa Cafe &amp; Kitchen
+                Next Stop: {featured.venue}
               </h3>
               <p className="text-sm font-medium text-espresso/85">
-                Sunday, 27 December 2026 &bull; 2:00 PM – 5:00 PM. Reserve your seat and
-                upload your bedazzle inspiration in under 2 minutes.
+                {featured.dateLabel}
+                {featured.timeLabel ? <> &bull; {featured.timeLabel}</> : null}. Reserve your seat
+                and upload your inspiration in under 2 minutes.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
                   type="button"
+                  disabled={!featuredBookable}
                   onClick={() => openRegistration(featured.id)}
-                  className="ink-pill rounded-full bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-parchment paper-shake-hover cursor-pointer"
+                  className="ink-pill rounded-full bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-parchment paper-shake-hover cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Reserve Dec 27 Seat
+                  {featuredBookable ? "Reserve Your Seat" : "Sold Out"}
                 </button>
                 <a
                   href="https://instagram.com/therangrezclub"
@@ -574,4 +593,9 @@ export default function HomePage() {
 
     </div>
   );
+}
+
+/** A workshop can be booked when it is open and has seats left. */
+function isBookable(w: Workshop): boolean {
+  return w.status === "open" && w.seatsLeft > 0;
 }

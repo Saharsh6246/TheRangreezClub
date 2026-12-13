@@ -145,7 +145,7 @@ export function PaperTearIntro({
             className="ink-pill inline-flex items-center gap-2.5 rounded-full bg-paper-cream px-7 py-3.5 text-sm sm:text-base font-bold uppercase tracking-wider text-oxblood cursor-pointer paper-shake-hover"
           >
             <Sparkles className="w-4 h-4 text-scarlet" />
-            <span>Book Dec 27 Workshop</span>
+            <span>Book a Workshop</span>
           </button>
 
           <button

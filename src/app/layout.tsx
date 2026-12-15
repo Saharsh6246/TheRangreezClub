@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "Create. Connect. Colour outside. Easy-going art workshops in Hyderabad. See the next one and register.",
 };
 
-export const viewport: Viewport = { themeColor: "#7c1114" };
+export const viewport: Viewport = { themeColor: "#7a080e" };
 
 export default function RootLayout({
   children,
@@ -21,7 +21,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Shrikhand&family=Space+Grotesk:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Quicksand:wght@500;700&family=Shrikhand&display=swap"
         />
       </head>
       <body className="font-sans">

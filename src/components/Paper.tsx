@@ -21,7 +21,7 @@ export function Sheet({
       {top && <div className="rim rim-top" aria-hidden="true" />}
       {bottom && <div className="rim rim-bottom" aria-hidden="true" />}
       <div className={`face ${cut}`} aria-hidden="true" />
-      {children && <div className="relative">{children}</div>}
+      {children}
     </div>
   );
 }
@@ -34,43 +34,35 @@ export function Sparkle({ className = "" }: { className?: string }) {
   );
 }
 
-/** Rough paper surface shared by the cut-out stickers. */
-function Felt({ id }: { id: string }) {
+/** The little paint flicks from the club's posters. */
+export function Flicks({ className = "" }: { className?: string }) {
   return (
-    <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" result="n" />
-      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 -0.32" result="specks" />
-      <feComposite in="specks" in2="SourceGraphic" operator="in" result="tooth" />
-      <feMerge>
-        <feMergeNode in="SourceGraphic" />
-        <feMergeNode in="tooth" />
-      </feMerge>
-    </filter>
-  );
-}
-
-export function Flower({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={`cutout ${className}`} aria-hidden="true">
-      <Felt id="felt-flower" />
-      <g filter="url(#felt-flower)">
-        {[0, 60, 120, 180, 240, 300].map((deg) => (
-          <ellipse key={deg} cx="50" cy="26" rx="17" ry="20" fill="#d9a441" transform={`rotate(${deg} 50 50)`} />
-        ))}
-        <circle cx="50" cy="50" r="14" fill="#f6f0e6" />
-      </g>
+    <svg viewBox="0 0 60 60" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M50 57C43 38 28 27 12 24C3 23 0 34 8 37C22 41 37 45 50 57Z" />
+      <path d="M57 44C58 28 53 13 43 4C36 -1 28 6 32 13C39 24 50 31 57 44Z" />
     </svg>
   );
 }
 
-export function Squiggle({ className = "" }: { className?: string }) {
+const ICONS = {
+  date: "M5 8h30v27H5zM5 16h30M13 4v8M27 4v8M12 22h3M19 22h3M26 22h3M12 28h3M19 28h3",
+  time: "M20 4a16 16 0 1 0 0 32a16 16 0 1 0 0-32M20 11v10l7 4",
+  venue: "M20 37C11 26 7 21 7 15a13 13 0 0 1 26 0c0 6-4 11-13 22zM20 10a5 5 0 1 0 0 10a5 5 0 1 0 0-10",
+};
+
+export function Icon({ name }: { name: keyof typeof ICONS }) {
   return (
-    <svg viewBox="0 0 140 80" fill="none" className={`cutout ${className}`} aria-hidden="true">
-      <Felt id="felt-squiggle" />
-      <g filter="url(#felt-squiggle)" stroke="#e6648b" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 14C16 44 44 54 52 34C58 19 38 15 36 32C34 50 66 60 82 40C90 28 72 24 72 39C72 56 98 62 122 48" />
-        <path d="M106 34L128 46L112 65" />
-      </g>
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="block h-8 w-8 shrink-0"
+      aria-hidden="true"
+    >
+      <path d={ICONS[name]} />
     </svg>
   );
 }

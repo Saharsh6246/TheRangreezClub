@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Logo } from "@/components/Logo";
 import { Flicks, Icon, Sheet, Sparkle } from "@/components/Paper";
+import { PAPER_IMAGES } from "@/lib/paper-images";
 import { INSTAGRAM_URL, loadWorkshop, type Workshop } from "@/lib/workshop";
 
 export default function Home() {
@@ -14,10 +15,11 @@ export default function Home() {
     loadWorkshop().then(setWorkshop);
   }, []);
 
-  const registerRef = useRef<HTMLAnchorElement>(null);
-  const pinned = usePinnedButton(registerRef, workshop);
   const introRef = useRef<HTMLDivElement>(null);
-  useTearOnScroll(introRef);
+  const handRef = useRef<HTMLDivElement>(null);
+  useScrollProgress(introRef, introProgress);
+  useScrollProgress(handRef, handProgress);
+  const paperReady = usePaperReady();
 
   const photo = workshop?.photo && !photoFailed ? workshop.photo : "";
 
@@ -40,6 +42,8 @@ export default function Home() {
               </div>
             </div>
           </div>
+          {/* Plain paper until the torn pictures arrive, so the logo never flashes first */}
+          {!paperReady && <div className="blank-paper" aria-hidden="true" />}
         </div>
       </div>
 
@@ -91,7 +95,6 @@ export default function Home() {
                       <Flicks className="splash absolute -left-9 -top-5 w-9 text-crimson max-sm:-left-3 max-sm:-top-8" />
                       <Flicks className="splash-flip absolute -right-9 -top-5 w-9 text-crimson max-sm:-right-3 max-sm:-top-8" />
                       <a
-                        ref={registerRef}
                         href={workshop.formUrl}
                         target="_blank"
                         rel="noreferrer"
@@ -151,14 +154,14 @@ export default function Home() {
         <Sheet top bottom className="shake">
           {/* Cut by the same tear as the paper it is printed on */}
           <div className="hand-layer cut-bottom">
-            <div className="hand">
-              <Reveal kind="slide">
+            <div ref={handRef} className="hand">
+              <div className="hand-slide">
                 <div className="pinch relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/art/hand.webp" alt="" width={988} height={998} loading="lazy" className="block w-full" />
                   <p className="hand-label">making art</p>
                 </div>
-              </Reveal>
+              </div>
             </div>
           </div>
         </Sheet>
@@ -185,11 +188,6 @@ export default function Home() {
         </Reveal>
       </footer>
 
-      {workshop?.status === "open" && pinned && (
-        <a href={workshop.formUrl} target="_blank" rel="noreferrer" className="pinned-register">
-          Click here to register
-        </a>
-      )}
     </main>
   );
 }
@@ -230,14 +228,14 @@ function Ribbon() {
   );
 }
 
-/** Plays its entrance the first time it scrolls into view. */
+/** Plays its entrance every time it is reached by scrolling down. */
 function Reveal({
   children,
   kind = "rise",
   delay = 0,
 }: {
   children: ReactNode;
-  kind?: "rise" | "pop" | "drop" | "slide";
+  kind?: "rise" | "pop" | "drop";
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -245,9 +243,9 @@ function Reveal({
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setSeen(true);
-        observer.disconnect();
+        if (entry.isIntersecting) setSeen(true);
+        // Gone below the screen: get ready to play again.
+        else if (entry.boundingClientRect.top > 0) setSeen(false);
       },
       { rootMargin: "0px 0px -8% 0px" }
     );
@@ -267,16 +265,26 @@ function Reveal({
   );
 }
 
-/** Sets --p from 0 (closed) to 1 (fully open) as the intro is scrolled. */
-function useTearOnScroll(ref: RefObject<HTMLDivElement | null>) {
+/** How far the intro has been scrolled: 0 (paper closed) to 1 (fully open). */
+function introProgress(intro: HTMLElement) {
+  const distance = intro.offsetHeight - window.innerHeight;
+  return distance > 0 ? window.scrollY / distance : 1;
+}
+
+/** 0 when the hand's top edge enters the screen, 1 once the whole hand is on it. */
+function handProgress(hand: HTMLElement) {
+  const box = hand.getBoundingClientRect();
+  return (window.innerHeight - box.top) / box.height;
+}
+
+/** Keeps the CSS variable --p (0 to 1) on an element in step with the scroll, both ways. */
+function useScrollProgress(ref: RefObject<HTMLElement | null>, measure: (element: HTMLElement) => number) {
   useEffect(() => {
-    const intro = ref.current!;
+    const element = ref.current!;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const distance = intro.offsetHeight - window.innerHeight;
-      const p = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 1;
-      intro.style.setProperty("--p", p.toFixed(4));
+      element.style.setProperty("--p", Math.min(1, Math.max(0, measure(element))).toFixed(4));
     };
     const queue = () => {
       frame ||= requestAnimationFrame(update);
@@ -289,21 +297,22 @@ function useTearOnScroll(ref: RefObject<HTMLDivElement | null>) {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, [ref]);
+  }, [ref, measure]);
 }
 
-/** Phones: show a pinned Register button whenever the real one is off screen. */
-function usePinnedButton(ref: RefObject<HTMLAnchorElement | null>, workshop: unknown) {
-  const [pinned, setPinned] = useState(false);
+/** True once the paper pictures are loaded (or after 5 seconds, whatever happens). */
+function usePaperReady() {
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    const button = ref.current;
-    if (!button) {
-      setPinned(false);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting));
-    observer.observe(button);
-    return () => observer.disconnect();
-  }, [ref, workshop]);
-  return pinned;
+    const load = ({ href, mask }: (typeof PAPER_IMAGES)[number]) => {
+      const image = new Image();
+      if (mask) image.crossOrigin = "anonymous"; // browsers fetch CSS masks this way
+      image.src = href;
+      return image.decode().catch(() => {});
+    };
+    const timer = setTimeout(() => setReady(true), 5000);
+    Promise.all(PAPER_IMAGES.map(load)).then(() => setReady(true));
+    return () => clearTimeout(timer);
+  }, []);
+  return ready;
 }

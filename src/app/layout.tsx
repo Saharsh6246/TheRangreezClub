@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PAPER_IMAGES } from "@/lib/paper-images";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {PAPER_IMAGES.map(({ href, mask }) => (
+          <link key={href} rel="preload" as="image" href={href} crossOrigin={mask ? "anonymous" : undefined} fetchPriority="high" />
+        ))}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

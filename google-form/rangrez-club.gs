@@ -19,8 +19,8 @@ const FIELDS = [
   ['venue', 'Venue', 'Venissa Cafe & Kitchen, Hyderabad', ''],
   ['photo', 'Photo link', '', 'Google Drive link, shared as "Anyone with the link"'],
   ['seats', 'Total seats', '20', 'Leave empty for no limit'],
-  ['fee', 'Fee per person', '1299', 'Shown only in the form, never on the website'],
-  ['upi', 'UPI ID', '', 'Shown only in the form'],
+  ['fee', 'Fee per person', '1299', 'Shown in the form and on the website. Leave empty to hide it'],
+  ['upi', 'UPI ID', '', 'Shown only in the form, never on the website'],
   ['open', 'Registrations', 'Closed', 'Open or Closed'],
 ];
 const FORM_FIELDS = ['name', 'about', 'date', 'time', 'venue']; // can also be edited in the form
@@ -57,6 +57,15 @@ function setUp() {
     if (!responses) Utilities.sleep(1000);
   }
   if (responses && responses.getName() !== TAB.registrations) responses.setName(TAB.registrations);
+
+  // Bring labels and headings up to date if this Sheet was made by an older version.
+  const tab = ss.getSheetByName(TAB.workshop);
+  tab.getRange(1, 1, FIELDS.length, 1).setValues(FIELDS.map((f) => [f[1]]));
+  tab.getRange(1, 3, FIELDS.length, 1).setValues(FIELDS.map((f) => [f[3]]));
+  if (responses && responses.getLastRow() > 1) {
+    const col = columns_(responses);
+    Object.values(COL).forEach((title) => styleHeading_(responses.getRange(1, col[title])));
+  }
 
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('handleEdit').forSpreadsheet(ss).onEdit().create();
@@ -323,9 +332,8 @@ function pushToForm_() {
 
   const payment = form.getItemById(Number(PropertiesService.getDocumentProperties().getProperty('paymentId')));
   if (payment) {
-    const fee = Number(w.fee.replace(/[^\d.]/g, ''));
     const help = [
-      fee ? `₹${fee.toLocaleString('en-IN')} per person` : '',
+      feeText_(w.fee),
       w.upi ? `UPI ID: ${w.upi}` : '',
       'Pay with any UPI app, then upload a screenshot of the payment.',
     ].filter(Boolean).join('\n');
@@ -346,7 +354,7 @@ function pushToForm_() {
   }
   PropertiesService.getDocumentProperties().setProperty('last', JSON.stringify(readForm_(form)));
 
-  // No fee, UPI ID or personal details here: this tab is public.
+  // No UPI ID or personal details here: this tab is public.
   const rows = [
     ['title', w.name],
     ['about', w.about],
@@ -354,11 +362,20 @@ function pushToForm_() {
     ['time', w.time],
     ['venue', w.venue],
     ['photo', w.photo],
+    ['fee', feeText_(w.fee)],
     ['status', full ? 'full' : open ? 'open' : 'closed'],
     ['form', form.getPublishedUrl()],
   ];
   const range = ss_().getSheetByName(TAB.website).getRange(1, 1, rows.length, 2);
   if (JSON.stringify(range.getValues()) !== JSON.stringify(rows)) range.setValues(rows);
+}
+
+/** "450", "₹450" or "Rs. 450/-" → "₹450 per person". Words such as "Free" stay as they are. */
+function feeText_(fee) {
+  const number = fee.match(/\d[\d,]*(\.\d+)?/);
+  if (!number) return fee;
+  const amount = Number(number[0].replace(/,/g, ''));
+  return amount ? `₹${amount.toLocaleString('en-IN')} per person` : 'Free';
 }
 
 /** "About", a blank line, then Date / Time / Venue lines. */
@@ -422,11 +439,15 @@ function columns_(sheet) {
   Object.values(COL).forEach((title) => {
     if (titles.includes(title)) return;
     titles.push(title);
-    sheet.getRange(1, titles.length).setValue(title).setFontWeight('bold').setBackground('#fff4d6');
+    styleHeading_(sheet.getRange(1, titles.length).setValue(title));
   });
   const map = {};
   titles.forEach((t, i) => { if (t && !map[t]) map[t] = i + 1; });
   return map;
+}
+
+function styleHeading_(cell) {
+  cell.setFontWeight('bold').setBackground('#fff4d6').setFontColor('#35100f');
 }
 
 function withLock_(work) {

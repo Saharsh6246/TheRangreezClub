@@ -17,6 +17,7 @@ export interface Workshop {
   date: string;
   time: string;
   venue: string;
+  fee: string;
   photo: string;
   status: WorkshopStatus;
   formUrl: string;
@@ -66,6 +67,7 @@ export function parseWorkshop(csv: string): Workshop | null {
     date: get("date"),
     time: get("time"),
     venue: get("venue"),
+    fee: get("fee"),
     photo: photoUrl(get("photo")),
     status: status === "full" ? "full" : status === "open" && formUrl ? "open" : "closed",
     formUrl,

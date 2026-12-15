@@ -40,7 +40,7 @@ Closed the box? Click the person's row, then **🎨 Rangrez Club → Email or Wh
 
 - Approve on a computer. The box and the menu don't appear in the Sheets phone app.
 - Only approved people use up seats. When seats run out, the form and website close by themselves.
-- The Website tab is public. The fee, UPI ID and people's details are never written there.
+- The Website tab is public. The UPI ID and people's details are never written there.
 - File uploads need the person to be signed in to a Google account.
 - A free Gmail account can send about 100 emails a day this way.
 

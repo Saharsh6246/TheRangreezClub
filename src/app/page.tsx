@@ -68,7 +68,7 @@ export default function Home() {
                 </Reveal>
               )}
               <ul className="mx-auto mt-8 w-fit max-w-full space-y-4 text-left text-lg font-bold text-crimson">
-                {(["date", "time", "venue"] as const).map(
+                {(["date", "time", "venue", "fee"] as const).map(
                   (key, i) =>
                     workshop[key] && (
                       <li key={key}>

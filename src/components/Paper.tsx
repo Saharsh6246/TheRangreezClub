@@ -48,6 +48,8 @@ const ICONS = {
   date: "M5 8h30v27H5zM5 16h30M13 4v8M27 4v8M12 22h3M19 22h3M26 22h3M12 28h3M19 28h3",
   time: "M20 4a16 16 0 1 0 0 32a16 16 0 1 0 0-32M20 11v10l7 4",
   venue: "M20 37C11 26 7 21 7 15a13 13 0 0 1 26 0c0 6-4 11-13 22zM20 10a5 5 0 1 0 0 10a5 5 0 1 0 0-10",
+  // A ticket
+  fee: "M4 11h32v6a3.5 3.5 0 0 0 0 7v6H4v-6a3.5 3.5 0 0 0 0-7zM26 11v3M26 19v3M26 27v3",
 };
 
 export function Icon({ name }: { name: keyof typeof ICONS }) {

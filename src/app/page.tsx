@@ -32,17 +32,13 @@ export default function Home() {
             <Logo />
           </h1>
           <div className="half half-top" aria-hidden="true">
-            <div className="half-open">
-              <Sheet bottom className="shake" />
-            </div>
+            <Sheet bottom className="shake" />
           </div>
           <div className="half half-bottom" aria-hidden="true">
-            <div className="half-open">
-              <Sheet top className="shake shake-b" />
-              <div className="hint">
-                <div className="brush-label wobble">
-                  Scroll to reveal <span className="hint-arrow">↓</span>
-                </div>
+            <Sheet top className="shake shake-b" />
+            <div className="hint">
+              <div className="brush-label wobble">
+                Scroll to open <span className="hint-arrow">↓</span>
               </div>
             </div>
           </div>
@@ -273,7 +269,7 @@ function Reveal({
   );
 }
 
-/** Sets --p from 0 (torn slit) to 1 (fully open) as the intro is scrolled. */
+/** Sets --p from 0 (closed) to 1 (fully open) as the intro is scrolled. */
 function useTearOnScroll(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const intro = ref.current!;

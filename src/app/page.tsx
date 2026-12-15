@@ -3,13 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Logo } from "@/components/Logo";
 import { Flicks, Icon, Sheet, Sparkle } from "@/components/Paper";
-import { INSTAGRAM_URL, SAMPLE, WEBSITE_CSV_URL, loadWorkshop, type Workshop } from "@/lib/workshop";
+import { INSTAGRAM_URL, loadWorkshop, type Workshop } from "@/lib/workshop";
 
 export default function Home() {
   // undefined = still loading, null = nothing to show.
-  const [workshop, setWorkshop] = useState<Workshop | null | undefined>(
-    WEBSITE_CSV_URL ? undefined : SAMPLE
-  );
+  const [workshop, setWorkshop] = useState<Workshop | null | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {

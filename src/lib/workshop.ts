@@ -3,8 +3,9 @@
  * club's Google Sheet, which the script in google-form/ keeps up to date.
  */
 
-/** "Publish to web" CSV link of the Website tab. Empty = show SAMPLE below. */
-export const WEBSITE_CSV_URL = "";
+/** "Publish to web" CSV link of the Website tab. */
+const WEBSITE_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRqPWkm0mbA0kiehoUlRrkKTi9k_GsD1PZROvaGzXAR1BC2CfEXYywa0PNm-KCKKDTZLjcbN_SR-SV4/pub?gid=913741369&single=true&output=csv";
 
 export const INSTAGRAM_URL = "https://instagram.com/therangrezclub";
 
@@ -21,24 +22,10 @@ export interface Workshop {
   formUrl: string;
 }
 
-/** Shown only until WEBSITE_CSV_URL is filled in. */
-export const SAMPLE: Workshop = {
-  title: "Canvas Bedazzling Workshop",
-  about: "An easy, sparkly afternoon of art. No experience needed, just bring an idea.",
-  date: "Sunday, 27 December 2026",
-  time: "2:00 PM – 5:00 PM",
-  venue: "Venissa Cafe & Kitchen, Hyderabad",
-  photo: "/images/workshop.webp",
-  status: "open",
-  formUrl:
-    "https://docs.google.com/forms/d/e/1FAIpQLSdgvtC02YUiat81PQammSsuFLShEshpDg0nBCrsdtWtKBCtMw/viewform",
-};
-
 const CACHE_KEY = "rangrez-workshop";
 
 /** Latest workshop from the Sheet; the last one seen if Google is unreachable; else null. */
 export async function loadWorkshop(): Promise<Workshop | null> {
-  if (!WEBSITE_CSV_URL) return SAMPLE;
   try {
     const res = await fetch(WEBSITE_CSV_URL, {
       cache: "no-store",
@@ -85,11 +72,11 @@ export function parseWorkshop(csv: string): Workshop | null {
   };
 }
 
-/** Google Drive share links become direct image links. */
+/** Google Drive share links become direct image links. "/images/…" is a picture on this site. */
 function photoUrl(value: string): string {
   const id = value.match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:.*&)?id=)([\w-]+)/)?.[1];
   if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
-  return value.startsWith("https://") ? value : "";
+  return /^(https:\/\/|\/images\/)/.test(value) ? value : "";
 }
 
 /** Small CSV reader: handles quotes, commas and line breaks inside cells. */

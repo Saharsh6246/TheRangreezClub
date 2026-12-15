@@ -36,6 +36,10 @@ Closed the box? Click the person's row, then **🎨 Rangrez Club → Email or Wh
 
 **Next workshop:** **🎨 Rangrez Club → Start a new workshop**. Old registrations move to their own tab. Fill in the new details and set Registrations to Open.
 
+## Where the photos go
+
+Uploads are sorted in Google Drive by themselves: **The Rangrez Club → Art photos** and **The Rangrez Club → Payment proofs**. Keep a word like "payment" in the title of the payment screenshot question, so the script can tell the two apart. Links in the Sheet keep working.
+
 ## Good to know
 
 - Approve on a computer. The box and the menu don't appear in the Sheets phone app.

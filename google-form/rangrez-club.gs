@@ -27,6 +27,7 @@ const FORM_FIELDS = ['name', 'about', 'date', 'time', 'venue']; // can also be e
 
 const Q = { name: 'Full name', phone: 'WhatsApp number', email: 'Email' };
 const COL = { approve: 'Approve', status: 'Status', whatsapp: 'WhatsApp' };
+const FOLDER = { art: 'Art photos', payment: 'Payment proofs' }; // inside a Drive folder named after the club
 const TAB = { workshop: 'Workshop', registrations: 'Registrations', website: 'Website' };
 
 /* ───────────── menu ───────────── */
@@ -73,6 +74,10 @@ function setUp() {
   ScriptApp.newTrigger('syncNow').timeBased().everyMinutes(5).create();
 
   syncNow();
+  withLock_(() => {
+    Object.keys(FOLDER).forEach(folder_);
+    if (responses) for (let row = 2; row <= responses.getLastRow(); row++) sortUploads_(responses, row);
+  });
   Logger.log('All set! Go back to the Sheet and refresh the page.');
   Logger.log('Edit the form here: ' + form_().getEditUrl());
 }
@@ -136,6 +141,7 @@ function handleFormSubmit(e) {
     sheet.getRange(row, col[COL.status]).setValue(
       left !== null && left <= 0 ? 'Check payment (no seats left)' : 'Check payment'
     );
+    sortUploads_(sheet, row);
   });
 }
 
@@ -163,6 +169,64 @@ function handleEdit(e) {
   }
   if (approved.length === 1) showMessageBox_(sheet, approved[0]);
   withLock_(pushToForm_);
+}
+
+/* ───────────── uploaded photos ───────────── */
+
+/**
+ * Moves one person's uploads into "Art photos" and "Payment proofs". Links in the Sheet keep working.
+ * The payment question is the one that mentions paying; if none does, it is the last upload question.
+ */
+function sortUploads_(sheet, row) {
+  try {
+    const questions = form_().getItems()
+      .filter((item) => item.getType() === FormApp.ItemType.FILE_UPLOAD)
+      .map((item) => item.getTitle().trim());
+    const named = questions.filter((title) => /pay|\bupi\b|receipt/i.test(title));
+    const payment = named.length ? named : questions.slice(1).slice(-1);
+    const col = columns_(sheet);
+    questions.filter((title) => col[title]).forEach((title) => {
+      const folder = folder_(payment.includes(title) ? 'payment' : 'art');
+      const ids = String(sheet.getRange(row, col[title]).getValue()).match(/[-\w]{25,}/g) || [];
+      ids.forEach((id) => moveFile_(id, folder));
+    });
+  } catch (err) {
+    // A registration must never fail because of its photos.
+    Logger.log(`Photos in row ${row} not sorted: ${err.message}`);
+  }
+}
+
+function moveFile_(id, folder) {
+  try {
+    const file = DriveApp.getFileById(id);
+    const parents = file.getParents();
+    if (parents.hasNext() && parents.next().getId() === folder.getId()) return;
+    file.moveTo(folder);
+  } catch (err) {
+    Logger.log(`File ${id} not moved: ${err.message}`); // for example, it was deleted
+  }
+}
+
+/** The Drive folder for 'art' or 'payment'. Made again if someone deleted it; may be renamed or moved. */
+function folder_(kind) {
+  const open = (key, make) => {
+    const props = PropertiesService.getDocumentProperties();
+    const id = props.getProperty(key);
+    if (id) {
+      try {
+        const folder = DriveApp.getFolderById(id);
+        if (!folder.isTrashed()) return folder;
+      } catch (err) {
+        Logger.log(`Folder ${key} is gone, making a new one.`);
+      }
+    }
+    const folder = make();
+    props.setProperty(key, folder.getId());
+    return folder;
+  };
+  return open(kind + 'Folder', () =>
+    open('clubFolder', () => DriveApp.createFolder(CLUB)).createFolder(FOLDER[kind])
+  );
 }
 
 /* ───────────── messages to a person ───────────── */

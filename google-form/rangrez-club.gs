@@ -43,9 +43,32 @@ function onOpen() {
 
 /* ───────────── first-time setup ───────────── */
 
+/** Safe to run again: it never makes a second form, it only finishes what is missing. */
 function setUp() {
   const props = PropertiesService.getDocumentProperties();
-  if (props.getProperty('formId')) throw new Error('This Sheet is already set up.');
+  if (!props.getProperty('formId')) createEverything_(props);
+  const ss = SpreadsheetApp.getActive();
+
+  // Google adds the responses tab a moment later.
+  let responses = null;
+  for (let i = 0; i < 15 && !responses; i++) {
+    SpreadsheetApp.flush();
+    responses = findResponses_(SpreadsheetApp.openById(ss.getId()));
+    if (!responses) Utilities.sleep(1000);
+  }
+  if (responses && responses.getName() !== TAB.registrations) responses.setName(TAB.registrations);
+
+  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('handleEdit').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('handleFormSubmit').forSpreadsheet(ss).onFormSubmit().create();
+  ScriptApp.newTrigger('syncNow').timeBased().everyMinutes(5).create();
+
+  syncNow();
+  Logger.log('All set! Go back to the Sheet and refresh the page.');
+  Logger.log('Edit the form here: ' + form_().getEditUrl());
+}
+
+function createEverything_(props) {
   const ss = SpreadsheetApp.getActive();
   ss.rename(CLUB);
 
@@ -82,24 +105,6 @@ function setUp() {
   const payment = form.addPageBreakItem().setTitle('Payment');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
   props.setProperties({ formId: form.getId(), paymentId: String(payment.getId()) });
-
-  // Google adds the responses tab a moment later.
-  let responses = null;
-  for (let i = 0; i < 15 && !responses; i++) {
-    SpreadsheetApp.flush();
-    Utilities.sleep(1000);
-    responses = findResponses_(SpreadsheetApp.openById(ss.getId()));
-  }
-  if (responses) responses.setName(TAB.registrations);
-
-  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('handleEdit').forSpreadsheet(ss).onEdit().create();
-  ScriptApp.newTrigger('handleFormSubmit').forSpreadsheet(ss).onFormSubmit().create();
-  ScriptApp.newTrigger('syncNow').timeBased().everyMinutes(5).create();
-
-  pushToForm_();
-  Logger.log('All set! Go back to the Sheet and refresh the page.');
-  Logger.log('Edit the form here: ' + form.getEditUrl());
 }
 
 /* ───────────── what happens automatically ───────────── */
@@ -335,7 +340,12 @@ function pushToForm_() {
     form.setAcceptingResponses(open);
   }
   if (!open) {
-    form.setCustomClosedFormMessage(full ? 'This workshop is full. See you at the next one!' : 'Registrations are closed right now.');
+    // Google refuses this on a form that was never published. It is only a nicety, so carry on.
+    try {
+      form.setCustomClosedFormMessage(full ? 'This workshop is full. See you at the next one!' : 'Registrations are closed right now.');
+    } catch (err) {
+      Logger.log('Closed message not set: ' + err.message);
+    }
   }
   PropertiesService.getDocumentProperties().setProperty('last', JSON.stringify(readForm_(form)));
 

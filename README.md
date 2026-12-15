@@ -18,7 +18,7 @@ Sign in as the club's Gmail first.
 7. **Publish the Website tab only.** File → Share → **Publish to web** → choose **Website** (not "Entire document") and **Comma-separated values (.csv)** → Publish. Put that link in `WEBSITE_CSV_URL` in [src/lib/workshop.ts](src/lib/workshop.ts).
 8. Set **Registrations** to **Open** and send one test registration.
 
-If step 3 stops halfway, start again with a new blank Sheet.
+If step 3 stops halfway, run `setUp` again. It carries on and never makes a second form.
 
 ## Everyday use
 

@@ -198,7 +198,8 @@ body {
 .half {
   position: absolute;
   inset-inline: 0;
-  height: 80%;
+  /* Tall enough to cover short laptop screens too */
+  height: 130%;
   will-change: transform;
 }
 /* Closed at rest: the top sheet tucks under the bottom one, so no red shows */

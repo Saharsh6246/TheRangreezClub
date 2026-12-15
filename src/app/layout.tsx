@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The Rangrez Club — Art Workshops & Creative Experiences | Hyderabad",
+  title: "The Rangrez Club | Art workshops in Hyderabad",
   description:
-    "Create. Connect. Colour Outside. Join The Rangrez Club in Hyderabad for canvas bedazzling, painting workshops, and tactile creative community gatherings.",
+    "Create. Connect. Colour outside. Easy-going art workshops in Hyderabad. See the next one and register.",
 };
+
+export const viewport: Viewport = { themeColor: "#7c1114" };
 
 export default function RootLayout({
   children,
@@ -19,10 +21,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Shrikhand&family=Space+Grotesk:wght@400;700&display=swap"
         />
       </head>
-      <body className="font-sans antialiased selection:bg-parchment selection:text-oxblood">
+      <body className="font-sans">
         {children}
       </body>
     </html>

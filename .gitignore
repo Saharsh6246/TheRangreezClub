@@ -5,9 +5,4 @@ build
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
-data/registrations.json
-public/uploads/*
-!public/uploads/.gitkeep
 .env*.local
-.data-local
-.netlify

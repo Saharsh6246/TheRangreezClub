@@ -19,13 +19,13 @@ const FIELDS = [
   ['venue', 'Venue', 'Venissa Cafe & Kitchen, Hyderabad', ''],
   ['photo', 'Photo link', '', 'Google Drive link, shared as "Anyone with the link"'],
   ['seats', 'Total seats', '20', 'Leave empty for no limit'],
-  ['fee', 'Fee per seat', '1299', 'Shown only in the form, never on the website'],
+  ['fee', 'Fee per person', '1299', 'Shown only in the form, never on the website'],
   ['upi', 'UPI ID', '', 'Shown only in the form'],
   ['open', 'Registrations', 'Closed', 'Open or Closed'],
 ];
 const FORM_FIELDS = ['name', 'about', 'date', 'time', 'venue']; // can also be edited in the form
 
-const Q = { name: 'Full name', phone: 'WhatsApp number', email: 'Email', seats: 'Number of seats' };
+const Q = { name: 'Full name', phone: 'WhatsApp number', email: 'Email' };
 const COL = { approve: 'Approve', status: 'Status', whatsapp: 'WhatsApp' };
 const TAB = { workshop: 'Workshop', registrations: 'Registrations', website: 'Website' };
 
@@ -101,7 +101,6 @@ function createEverything_(props) {
   form.addTextItem().setTitle(Q.email).setRequired(true).setValidation(
     text().setHelpText('Please enter a valid email.').requireTextIsEmail().build()
   );
-  form.addListItem().setTitle(Q.seats).setChoiceValues(['1', '2', '3', '4']).setRequired(true);
   const payment = form.addPageBreakItem().setTitle('Payment');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
   props.setProperties({ formId: form.getId(), paymentId: String(payment.getId()) });
@@ -125,9 +124,8 @@ function handleFormSubmit(e) {
     const col = columns_(sheet);
     sheet.getRange(row, col[COL.approve]).insertCheckboxes();
     const left = seatsLeft_();
-    const wanted = Number(sheet.getRange(row, col[Q.seats]).getValue()) || 1;
     sheet.getRange(row, col[COL.status]).setValue(
-      left !== null && wanted > left ? `Check payment (only ${Math.max(left, 0)} left)` : 'Check payment'
+      left !== null && left <= 0 ? 'Check payment (no seats left)' : 'Check payment'
     );
   });
 }
@@ -179,7 +177,7 @@ function showMessageBox_(sheet, row) {
     'font:bold 15px Arial;text-align:center;text-decoration:none;cursor:pointer;color:#fff;';
   const html =
     `<div style="font:15px/1.5 Arial;color:#222">` +
-    `<p style="margin:0"><b>${esc_(p.name)}</b> · ${p.seats} seat${p.seats > 1 ? 's' : ''}<br>${esc_(p.email)}</p>` +
+    `<p style="margin:0"><b>${esc_(p.name)}</b><br>${esc_(p.email)}</p>` +
     `<button id="mail" style="${button}background:#8a1316">${p.sent ? 'Send email again' : 'Send email'}</button>` +
     (p.whatsapp
       ? `<a href="${esc_(p.whatsapp)}" target="_blank" style="${button}background:#128c4a">Open WhatsApp</a>`
@@ -210,7 +208,7 @@ function sendConfirmation(row, stamp) {
   if (!p.approved) throw new Error('This person is not approved.');
 
   const w = workshop_();
-  const lines = [['Workshop', w.name], ['Date', w.date], ['Time', w.time], ['Venue', w.venue], ['Seats', p.seats]]
+  const lines = [['Workshop', w.name], ['Date', w.date], ['Time', w.time], ['Venue', w.venue]]
     .filter((l) => l[1] !== '');
   MailApp.sendEmail({
     to: p.email,
@@ -231,7 +229,7 @@ function sendConfirmation(row, stamp) {
 function message_(p, w) {
   return (
     `Hi ${p.firstName}! Your seat is confirmed.\n\n` +
-    [w.name, w.date, w.time, w.venue, `Seats: ${p.seats}`].filter(Boolean).join('\n') +
+    [w.name, w.date, w.time, w.venue].filter(Boolean).join('\n') +
     `\n\nSee you there!\n${CLUB}`
   );
 }
@@ -251,7 +249,6 @@ function person_(sheet, row) {
     stamp: String(new Date(sheet.getRange(row, 1).getValue()).getTime()),
     name: String(get(Q.name)).trim(),
     email: String(get(Q.email)).trim(),
-    seats: Number(get(Q.seats)) || 1,
     approved: get(COL.approve) === true,
     sent: String(get(COL.status)).startsWith('Email sent'),
   };
@@ -328,7 +325,7 @@ function pushToForm_() {
   if (payment) {
     const fee = Number(w.fee.replace(/[^\d.]/g, ''));
     const help = [
-      fee ? `₹${fee.toLocaleString('en-IN')} per seat` : '',
+      fee ? `₹${fee.toLocaleString('en-IN')} per person` : '',
       w.upi ? `UPI ID: ${w.upi}` : '',
       'Pay with any UPI app, then upload a screenshot of the payment.',
     ].filter(Boolean).join('\n');
@@ -407,17 +404,16 @@ function workshop_() {
   return Object.fromEntries(FIELDS.map((f, i) => [f[0], values[i][0].trim()]));
 }
 
-/** Total seats minus approved seats, or null when there is no limit. */
+/** Total seats minus approved people, or null when there is no limit. */
 function seatsLeft_() {
   const total = workshop_().seats;
   if (total === '' || isNaN(Number(total))) return null;
   const sheet = findResponses_(ss_());
   if (!sheet || sheet.getLastRow() < 2) return Number(total);
   const col = columns_(sheet);
-  const booked = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues()
-    .filter((r) => r[col[COL.approve] - 1] === true)
-    .reduce((sum, r) => sum + (Number(r[col[Q.seats] - 1]) || 1), 0);
-  return Number(total) - booked;
+  const approved = sheet.getRange(2, col[COL.approve], sheet.getLastRow() - 1, 1).getValues()
+    .filter((r) => r[0] === true).length;
+  return Number(total) - approved;
 }
 
 /** { "Column title": number }. Adds Approve / Status / WhatsApp if they are missing. */

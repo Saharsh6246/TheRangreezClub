@@ -1,0 +1,10 @@
+// Cloudflare hosting: serve the built site in out/. There is no server code.
+// "name" must match the project name in the Cloudflare dashboard.
+{
+  "name": "workshops",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
